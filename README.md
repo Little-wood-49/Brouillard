@@ -1,17 +1,24 @@
 # Brouillard de caisse
 
-Application web pour saisir les mouvements de caisse, produire des synthèses mensuelles et annuelles par moyen de paiement et exporter les données en CSV.
+Application de caisse en deux versions : application web et application Android native en Kotlin.
 
-## Usage
+## Application Android
 
-Ouvrez `index.html` dans un navigateur, puis renseignez le lieu, la date, l’heure, la nature du mouvement, le moyen de paiement, le produit vendu pour une recette et le montant.
+Ouvrez le dossier `android/` dans Android Studio. Laissez Gradle synchroniser le projet, puis exécutez l’application sur un émulateur ou un appareil Android.
 
-La synthèse des recettes présente les douze mois de l’année sélectionnée, les totaux par moyen de paiement et le total annuel. Le bouton **Exporter CSV** télécharge tous les mouvements au format CSV compatible avec Excel.
+L’application permet de saisir les mouvements, de consulter les recettes par mois, année et moyen de paiement, de supprimer une saisie et d’exporter les données en CSV avec le sélecteur de fichiers Android.
 
-Les données sont stockées dans le stockage local du navigateur utilisé. Elles ne sont pas synchronisées entre appareils. Exportez régulièrement le CSV pour conserver une sauvegarde.
+Les données sont enregistrées dans le stockage privé de l’application. Exportez régulièrement le CSV pour faire une sauvegarde.
 
-## Tests
+Tests unitaires :
 
 ```sh
-node --test tests/app.test.js
+cd android
+./gradlew test
 ```
+
+Ces commandes nécessitent JDK 17 et le SDK Android.
+
+## Version web
+
+Ouvrez `index.html` dans un navigateur. Les données de cette version sont stockées dans le stockage local du navigateur.

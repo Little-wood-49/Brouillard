@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Brouillard de caisse</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Brouillard de caisse</h1>
+        <p>Saisissez les mouvements de caisse et consultez les recettes par période et par moyen de paiement.</p>
+      </header>
+
+      <form id="entry-form">
+        <h2>Nouveau mouvement</h2>
+        <div class="form-grid">
+          <label>
+            Lieu
+            <input id="lieu" name="lieu" type="text" required maxlength="100" autocomplete="organization">
+          </label>
+          <label>
+            Date
+            <input id="date" name="date" type="date" required>
+          </label>
+          <label>
+            Heure
+            <input id="heure" name="heure" type="time" required>
+          </label>
+          <label>
+            Nature du mouvement
+            <select id="nature" name="nature" required>
+              <option value="">Sélectionner</option>
+              <option value="recette">Recette</option>
+              <option value="apport">Apport de fonds</option>
+              <option value="sortie">Sortie / dépense espèces</option>
+              <option value="remise">Remise en banque</option>
+            </select>
+          </label>
+          <label>
+            Moyen de paiement
+            <select id="moyen" name="moyen" required>
+              <option value="">Sélectionner</option>
+              <option value="especes">Espèces</option>
+              <option value="cheques">Chèques</option>
+              <option value="carte">Carte</option>
+              <option value="virement">Virement</option>
+            </select>
+          </label>
+          <label>
+            Nature du produit vendu
+            <select id="produit" name="produit">
+              <option value="">Sélectionner un produit</option>
+              <option value="farine">Farine</option>
+              <option value="pates">Pâtes</option>
+              <option value="legumineuses">Légumineuses</option>
+              <option value="ble">Blé</option>
+            </select>
+            <small>Requis pour une recette</small>
+          </label>
+          <label>
+            Montant
+            <input id="montant" name="montant" type="number" min="0.01" step="0.01" required inputmode="decimal" placeholder="0">
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit">Ajouter le mouvement</button>
+          <button type="button" id="export-csv" class="secondary">Exporter CSV</button>
+        </div>
+      </form>
+
+      <section>
+        <div class="section-header">
+          <h2>Synthèse des recettes</h2>
+          <label>
+            Année
+            <select id="annee"></select>
+          </label>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Mois</th>
+                <th>Espèces</th>
+                <th>Chèques</th>
+                <th>Carte</th>
+                <th>Virement</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="synthesis-body"></tbody>
+            <tfoot id="synthesis-footer"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-header">
+          <h2>Mouvements enregistrés</h2>
+          <span id="entry-count"></span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Lieu</th>
+                <th>Date</th>
+                <th>Heure</th>
+                <th>Nature</th>
+                <th>Moyen</th>
+                <th>Produit</th>
+                <th>Montant</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="entries-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="note">Les données sont enregistrées uniquement dans ce navigateur. Exportez régulièrement le CSV pour conserver une sauvegarde.</p>
+    </main>
+  </body>
+</html>

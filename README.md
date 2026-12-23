@@ -6,7 +6,9 @@ Application de caisse en deux versions : application web et application Android 
 
 Le projet Android est à la racine du dépôt. Ouvrez le dépôt dans Android Studio, laissez Gradle synchroniser le projet, puis exécutez l’application sur un émulateur ou un appareil Android.
 
-L’application permet de saisir les mouvements, de consulter les recettes par mois, année et moyen de paiement, de supprimer une saisie et d’exporter les données en CSV avec le sélecteur de fichiers Android.
+L’application permet de saisir les mouvements avec les lieux **Ferme** et **Evènement**, **Ferme** étant présélectionné. Le choix **Autre…** permet de conserver une saisie libre du lieu.
+
+Le bouton **Historique** ouvre une consultation dépliable par année, mois et jour. Seules les périodes contenant des mouvements sont affichées. Une recherche par montant exact est disponible pour faciliter les contrôles. Les mouvements peuvent être supprimés depuis l’historique.
 
 Les données sont enregistrées dans le stockage privé de l’application. Exportez régulièrement le CSV pour faire une sauvegarde.
 

@@ -1,7 +1,6 @@
 package com.littlewood.brouillard
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
@@ -29,6 +28,7 @@ import java.util.UUID
 class MainActivity : Activity() {
     private lateinit var store: EntryStore
     private lateinit var entries: MutableList<CashEntry>
+    private lateinit var locationSpinner: Spinner
     private lateinit var lieuInput: EditText
     private lateinit var dateInput: EditText
     private lateinit var timeInput: EditText
@@ -38,10 +38,15 @@ class MainActivity : Activity() {
     private lateinit var productSpinner: Spinner
     private lateinit var yearSpinner: Spinner
     private lateinit var synthesisView: TextView
-    private lateinit var entriesContainer: LinearLayout
 
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.US)
+
+    private val locationOptions = listOf(
+        "Ferme" to "Ferme",
+        "Evènement" to "Evènement",
+        "autre" to "Autre…",
+    )
 
     private val movementOptions = listOf(
         "" to "Sélectionner",
@@ -64,9 +69,13 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = EntryStore(this)
-        entries = store.load()
         buildContent()
         setNow()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        entries = store.load()
         renderAll()
     }
 
@@ -86,8 +95,20 @@ class MainActivity : Activity() {
         container.addView(title("Brouillard de caisse"))
         container.addView(sectionTitle("Nouveau mouvement"))
 
-        lieuInput = input("Lieu", InputType.TYPE_CLASS_TEXT)
+        container.addView(label("Lieu"))
+        locationSpinner = spinner(locationOptions)
+        container.addView(locationSpinner)
+        lieuInput = input("Précisez le lieu", InputType.TYPE_CLASS_TEXT)
+        lieuInput.visibility = View.GONE
         container.addView(lieuInput)
+        locationSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                updateLocationInput()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+            }
+        }
 
         dateInput = input("Date", InputType.TYPE_NULL).apply {
             isFocusable = false
@@ -125,6 +146,14 @@ class MainActivity : Activity() {
         }
         container.addView(addButton)
 
+        val historyButton = Button(this).apply {
+            text = "Historique"
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, HistoryActivity::class.java))
+            }
+        }
+        container.addView(historyButton)
+
         val exportButton = Button(this).apply {
             text = "Exporter CSV"
             setOnClickListener { exportCsv() }
@@ -148,19 +177,14 @@ class MainActivity : Activity() {
         synthesisView.setPadding(0, dp(8), 0, dp(8))
         container.addView(synthesisView)
 
-        container.addView(sectionTitle("Mouvements enregistrés"))
-        entriesContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        container.addView(entriesContainer)
-
         container.addView(
-            note("Les données sont enregistrées dans l’application. Exportez régulièrement le CSV pour faire une sauvegarde."),
+            note("Les données sont enregistrées dans l’application. Consultez l’historique pour les périodes et exportez régulièrement le CSV."),
         )
     }
 
     private fun addEntry() {
-        val lieu = lieuInput.text.toString().trim()
+        val location = selectedValue(locationSpinner, locationOptions)
+        val lieu = if (location == "autre") lieuInput.text.toString().trim() else location
         val nature = selectedValue(natureSpinner, movementOptions)
         val moyen = selectedValue(paymentSpinner, paymentOptions)
         val produit = if (nature == "recette") selectedValue(productSpinner, productOptions) else ""
@@ -202,6 +226,9 @@ class MainActivity : Activity() {
         renderAll()
         selectYear(entry.date.take(4))
         amountInput.text.clear()
+        locationSpinner.setSelection(0)
+        lieuInput.text.clear()
+        updateLocationInput()
         natureSpinner.setSelection(0)
         paymentSpinner.setSelection(0)
         productSpinner.setSelection(0)
@@ -209,10 +236,15 @@ class MainActivity : Activity() {
         toast("Mouvement ajouté")
     }
 
+    private fun updateLocationInput() {
+        val showInput = selectedValue(locationSpinner, locationOptions) == "autre"
+        lieuInput.visibility = if (showInput) View.VISIBLE else View.GONE
+        if (showInput) lieuInput.requestFocus()
+    }
+
     private fun renderAll() {
         renderYears()
         renderSynthesis()
-        renderEntries()
     }
 
     private fun renderYears() {
@@ -251,58 +283,6 @@ class MainActivity : Activity() {
         }
         builder.append(" | ").append(CashBook.formatAmount(synthesis.grandTotal))
         synthesisView.text = builder.toString()
-    }
-
-    private fun renderEntries() {
-        entriesContainer.removeAllViews()
-        val sortedEntries = entries.sortedByDescending { "${it.date}T${it.heure}" }
-        if (sortedEntries.isEmpty()) {
-            entriesContainer.addView(note("Aucun mouvement enregistré."))
-            return
-        }
-
-        for (entry in sortedEntries) {
-            val product = if (entry.produit.isEmpty()) {
-                ""
-            } else {
-                "\n${CashBook.productLabels[entry.produit] ?: entry.produit}"
-            }
-            val details = "${entry.lieu} — ${entry.date} ${entry.heure}\n" +
-                "${CashBook.movementLabels[entry.nature] ?: entry.nature} | " +
-                "${paymentLabel(entry.moyen)} | ${CashBook.formatAmount(entry.montant)}" + product
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(0, dp(8), 0, dp(8))
-            }
-            val detailsView = TextView(this).apply {
-                text = details
-                layoutParams = LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    1f,
-                )
-            }
-            val deleteButton = Button(this).apply {
-                text = "Supprimer"
-                setOnClickListener { confirmDelete(entry) }
-            }
-            row.addView(detailsView)
-            row.addView(deleteButton)
-            entriesContainer.addView(row)
-        }
-    }
-
-    private fun confirmDelete(entry: CashEntry) {
-        AlertDialog.Builder(this)
-            .setTitle("Supprimer le mouvement")
-            .setMessage("Voulez-vous supprimer ce mouvement ?")
-            .setPositiveButton("Supprimer") { _, _ ->
-                entries.remove(entry)
-                store.save(entries)
-                renderAll()
-            }
-            .setNegativeButton("Annuler", null)
-            .show()
     }
 
     private fun exportCsv() {
@@ -386,10 +366,6 @@ class MainActivity : Activity() {
     private fun selectedValue(spinner: Spinner, options: List<Pair<String, String>>): String {
         val position = spinner.selectedItemPosition
         return if (position in options.indices) options[position].first else ""
-    }
-
-    private fun paymentLabel(value: String): String {
-        return CashBook.paymentMethods.find { it.first == value }?.second ?: value
     }
 
     private fun spinner(options: List<Pair<String, String>>): Spinner {
